@@ -16,9 +16,14 @@ permalink: /docs/v1.0/pages/overview/
 
 # What is CorgiSNPs?
 
-CorgiSNPs (Core Genome Investigation SNPs) is a Nextflow pipeline for fungal core-genome SNP analysis in public health genomic surveillance. It accepts Illumina reads or SRA accessions, determines the species and subtype of each sample, calls variants against a subtype-specific reference genome, detects antifungal resistance markers, and produces phylogenetic trees and pairwise SNP distance matrices.
+CorgiSNPs (Core Genome Investigation of SNPs) is a Nextflow pipeline for fungal core-genome SNP analysis in public health genomic surveillance. It accepts Illumina reads or SRA accessions, determines the species and subtype of each sample, calls variants against a subtype-specific reference genome, detects antifungal resistance markers, and produces phylogenetic trees and pairwise SNP distance matrices.
 
 CorgiSNPs is currently tested with *Candidozyma auris* (*Candida auris*). It builds on the foundation of [MycoSNP](https://github.com/CDCgov/mycosnp-nf) but improves workflow automation, higher-ploidy handling, and phylogenetic interpretation.
+
+{: .tip-title }
+> Fun fact: where the name comes from
+>
+> ![CorgiSNPs: an acronym for Core Genome Investigation of SNPs, a sound-alike of cordyceps (hence the logo), and a nod to corgis, which are adorable]({{ site.baseurl }}/docs/v1.0/media/corgisnps-etymology.svg)
 
 ## Key Features
 
