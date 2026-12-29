@@ -74,7 +74,7 @@ Samples missing a species or subtype are classified automatically.
 
 ## De Novo Assembly
 
-Each sample being classified is assembled using [Shovill](https://github.com/tseemann/shovill) with [SKESA](https://github.com/ncbi/SKESA) as the default assembler. Contigs below a minimum coverage (default: `10`) or length (default: `300` bp) are removed. The assembly is used for species and subtype assignment and for assembly-based QC metrics.
+Each sample being classified is assembled using [Shovill](https://github.com/tseemann/shovill) with [SKESA](https://github.com/ncbi/SKESA) as the default assembler. Contigs below a minimum coverage (default: `10`) or length (default: `300` bp) are removed. The assembly is used for species and subtype assignment and for assembly-based QC metrics. If Shovill fails for a sample, the run continues without it and the sample is reported as unclassified (`Classification: Shovill de novo assembly failed`).
 
 ## Species Assignment
 
@@ -85,7 +85,7 @@ Samples without a species are classified using [GAMBIT](https://github.com/jlump
 Samples without a subtype are compared to the reference assemblies for their species. Each reference assembly is sketched with [sourmash](https://sourmash.readthedocs.io/en/latest/) (`ksize=31`, `scaled=100`), and the sample is assigned the subtype of the reference with the highest average nucleotide identity (ANI), provided the ANI meets the species' `subtype_ani` threshold (default: `0.997`). Otherwise, the subtype is `undefined`.
 
 {: .important}
-Any sample that cannot be matched to a reference - because no species-level call was made, no reference set exists for the species, or the subtype could not be determined - does **not** stop the pipeline. All affected samples are listed in a single warning in the run log. They are still included in the [run summary]({{ site.baseurl }}/docs/v1.0/pages/outputs/reports/#run-summary) with `qc_status` set to `FAIL` and the reason in `qc_reason` (e.g., `Classification: subtype could not be determined for species 'candidozyma_auris'`), but they are not passed to variant calling, resistance detection, or phylogenetic analysis. To analyze such a sample, supply its `species` and `subtype` in the samplesheet or add its species / subtype to the [reference set](../reference_sets/).
+Any sample that cannot be matched to a reference - because its de novo assembly failed, no species-level call was made, no reference set exists for the species, or the subtype could not be determined - does **not** stop the pipeline. All affected samples are listed in a single warning in the run log. They are still included in the [run summary]({{ site.baseurl }}/docs/v1.0/pages/outputs/results#run-summary) with `qc_status` set to `FAIL` and the reason in `qc_reason` (e.g., `Classification: subtype could not be determined for species 'candidozyma_auris'`), but they are not passed to variant calling, resistance detection, or phylogenetic analysis. To analyze such a sample, supply its `species` and `subtype` in the samplesheet or add its species / subtype to the [reference set](../reference_sets/).
 
 ---
 
@@ -134,7 +134,7 @@ Variants are called using [FreeBayes](https://github.com/freebayes/freebayes) wi
 |`low_base_qual`|Mean allele base quality ≤ `min_base_quality` (`30`)|
 |`low_map_qual`|Mean allele mapping quality < `min_mapping_quality` (`40`)|
 |`strand_bias`|Strand bias score ≥ `max_strand_bias` (`15`) or forward-strand fraction < `min_fwd_strand_fraction` (`0.3`)|
-|`read_pos_bias`|Allele seen only on one side of reads or read position bias score > `max_read_pos_bias` (`30`)|
+|`read_pos_bias`|Allele seen only on one side of reads or read position bias score > `max_read_pos_bias` (`40`)|
 
 {: .important}
 `min_allele_fraction` should match the species' ploidy. The suggested values are `0.8` for haploid organisms and `0.25` for diploid / triploid organisms. Set it per species in the [reference set]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended) so that species of different ploidy can share a run.

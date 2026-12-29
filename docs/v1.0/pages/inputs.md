@@ -73,6 +73,9 @@ Path to the CorgiSNPs surveillance database.
 
 - Default: `null`
 
+{: .important}
+Required unless phylogenetic analysis is turned off (`--phylo false` or `--variants false`), and also required to save genomes with `--push true`. The directory doesn't need to exist yet: a warning is logged, and it is created when samples are pushed.
+
 > Consensus genomes stored in this database for a species and subtype are included in the phylogenetic analysis of new samples with the same species and subtype. See [CorgiSNPs Database](../outputs/database).
 
 
@@ -192,7 +195,7 @@ Minimum contig length for it to be retained in the de novo assembly.
 ## `--reference_db`
 Path to the reference set directory (must contain `manifest.yml`).
 
-- Default: `${projectDir}/assets/reference_db/`
+- Default: `${projectDir}/assets/species_config/`
 
 > See [Creating a Reference Set](../reference_sets/).
 
@@ -282,7 +285,7 @@ Maximum strand bias score at each allele.
 Maximum read position bias score at each allele.
 
 - Options: `0...Inf`
-- Default: `30`
+- Default: `40`
 
 ---
 

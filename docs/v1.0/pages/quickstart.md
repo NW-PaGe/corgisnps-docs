@@ -10,7 +10,7 @@ permalink: /docs/v1.0/pages/quickstart/
 {: .no_toc}
 
 {: .important}
-CorgiSNPs requires [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 25.10.0+) and <ins>one</ins> of the following container engines: [Docker](https://docs.docker.com/engine/install/), [Podman](https://podman.io/docs/installation), [Apptainer](https://apptainer.org/docs/admin/main/installation.html), [Singularity](https://docs.sylabs.io/guides/3.0/user-guide/installation.html).
+CorgiSNPs requires [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 26.04.0+) and <ins>one</ins> of the following container engines: [Docker](https://docs.docker.com/engine/install/), [Podman](https://podman.io/docs/installation), [Apptainer](https://apptainer.org/docs/admin/main/installation.html), [Singularity](https://docs.sylabs.io/guides/3.0/user-guide/installation.html).
 
 ---
 

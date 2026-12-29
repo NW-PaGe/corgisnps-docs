@@ -25,7 +25,7 @@ Each species in the reference set is used for:
 - **Phylogenetic analysis** - core genome, linkage and tree partitioning thresholds come from the species' or subtype's [analysis settings](#step-5-set-analysis-settings-recommended)
 - **Antifungal resistance** (optional) - variants are annotated using the reference annotation and reported for the resistance targets defined in `amr`
 
-The reference set is a directory supplied via [`--reference_db`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--reference_db) (default: `${projectDir}/assets/reference_db/`).
+The reference set is a directory supplied via [`--reference_db`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--reference_db) (default: `${projectDir}/assets/species_config/`).
 
 {: .important}
 `--reference_db` replaces the bundled reference set. If you supply your own directory and still want to analyze *C. auris*, copy the *C. auris* entry and files into your directory.
@@ -62,10 +62,10 @@ If the species is not in the NCBI statistics file and its manifest entry has no 
 
 # Step 1: Create the Directory
 
-The reference set directory holds a `manifest.yml` file plus one sub-directory per species, named after the species entry's `name`, with one folder per file type:
+The reference set directory holds a `manifest.yml` file plus one sub-directory per species, named after the species entry's `name`, with one folder per file type. The directory can have any name; `species_config/` is the name of the bundled one:
 
 ```bash
-reference_db/
+species_config/
 ├── manifest.yml
 └── ${name}/
     ├── assembly/
@@ -135,7 +135,7 @@ A run-level parameter does **not** override a value set in the manifest. For exa
 |`min_allele_fraction`|Number, 0-1|`0.8`|`low_af` filter|
 |`min_fwd_strand_fraction`|Number, 0-1|`0.3`|`strand_bias` filter|
 |`max_strand_bias`|Whole number, ≥ 0|`15`|`strand_bias` filter|
-|`max_read_pos_bias`|Whole number, ≥ 0|`30`|`read_pos_bias` filter|
+|`max_read_pos_bias`|Whole number, ≥ 0|`40`|`read_pos_bias` filter|
 |`min_genome_fraction`|Number, 0-1|`0.9`|Minimum genome fraction for a sample to enter the core genome|
 |`min_core_fraction`|Number, 0-1|`0.9`|Minimum fraction of samples with data for a site to enter the core genome|
 |`strong_link_threshold`|Whole number, ≥ 0|`5`|Upper SNP distance for strong linkage|
@@ -164,7 +164,7 @@ See [Overview]({{ site.baseurl }}/docs/v1.0/pages/overview/#calling--filtering-v
 - **The startup log lists overrides.** At the start of each run, CorgiSNPs lists every subtype whose settings differ from the run-level values, so you can confirm what was applied.
 - **Samples with a supplied reference use run-level values.** Samples with a `reference` in the samplesheet don't use the manifest, so they use the run-level parameters.
 - **Each tree has one set of phylogenetic settings.** All samples in a species / subtype tree share its phylogenetic settings. If they disagree (e.g., a sample with a supplied reference alongside manifest samples), the run-level values are used for that tree and a warning is logged.
-- **Existing database genomes are not re-processed.** Changing variant calling settings does not change consensus genomes already saved in a [CorgiSNPs database]({{ site.baseurl }}/docs/v1.0/pages/outputs/db/), which are still included in later trees. Re-run those samples if they need to reflect the new settings.
+- **Existing database genomes are not re-processed.** Changing variant calling settings does not change consensus genomes already saved in a [CorgiSNPs database]({{ site.baseurl }}/docs/v1.0/pages/outputs/database), which are still included in later trees. Re-run those samples if they need to reflect the new settings.
 
 {: .todo}
 Add guidance on choosing values for a new species (e.g., `min_allele_fraction` for diploid / triploid organisms, and linkage thresholds based on the species' mutation rate and outbreak history).
@@ -197,7 +197,7 @@ Each range is chosen separately:
 Set ranges in the manifest when the species has few or no NCBI genomes, or when the NCBI genomes don't represent the samples you sequence. The species' `length_range` and `gc_range` in the NCBI statistics file are a good starting point. For a species with no NCBI genomes, `length_range` is also used to estimate sequencing depth (from its midpoint), so set it to allow those samples to pass QC.
 
 {: .note}
-QC ranges can only be set on the species entry, not on a subtype. The source of each sample's ranges is reported in the `qc_range_source` [summary column]({B}/outputs/reports/#summary-columns).
+QC ranges can only be set on the species entry, not on a subtype. The source of each sample's ranges is reported in the `qc_range_source` [summary column]({{ site.baseurl }}/docs/v1.0/pages/outputs/results#summary-columns).
 
 {: .todo}
 Add guidance on choosing ranges for a new species (e.g., how wide to make them relative to the NCBI values).
@@ -280,7 +280,7 @@ Species and subtype names are compared after converting to lowercase and replaci
   min_allele_fraction: 0.8
   min_fwd_strand_fraction: 0.3
   max_strand_bias: 15
-  max_read_pos_bias: 30
+  max_read_pos_bias: 40
   # Phylogenetics
   min_genome_fraction: 0.9
   min_core_fraction: 0.9
@@ -323,7 +323,7 @@ The bundled *C. auris* entry defines five clades, with resistance targets for th
   min_allele_fraction: 0.8
   min_fwd_strand_fraction: 0.3
   max_strand_bias: 15
-  max_read_pos_bias: 30
+  max_read_pos_bias: 40
   # Phylogenetics
   min_genome_fraction: 0.9
   min_core_fraction: 0.9
@@ -344,7 +344,7 @@ The bundled *C. auris* entry defines five clades, with resistance targets for th
             - name: HS2
               coords: [223782, 223805]
             - name: HS3
-              coords: [221805, 221807]
+              coords: [221790, 221822]
     - subtype: [Clade II]
       assembly: GCF_003013715.1.fna.gz
     - subtype: [Clade III]
@@ -354,6 +354,9 @@ The bundled *C. auris* entry defines five clades, with resistance targets for th
     - subtype: [Clade V]
       assembly: GCA_016809505.1.fna.gz
 ```
+
+{: .note}
+HS3 covers *FKS1* codons 686-696, the *C. auris* equivalent of *S. cerevisiae* Fks1 hot spot 3. This is wider than the MycoSNP default, which covers only codon 691 (`[221805, 221807]`), so changes such as L686F and M690I/V are also reported.
 
 {: .todo}
 Add the rationale for the *C. auris* reference assemblies, `subtype_ani` value, and analysis settings, and whether its QC ranges should be fixed in the manifest.
@@ -373,7 +376,7 @@ nextflow run NW-PaGe/CorgiSNPs \
     --input samplesheet.csv \
     --outdir results \
     --db corgisnps_db \
-    --reference_db /path/to/reference_db
+    --reference_db /path/to/species_config
 ```
 
 {: .todo}
@@ -391,4 +394,4 @@ Space for species-specific instructions and lessons learned when creating refere
 # Sharing a Reference Set
 
 {: .todo}
-Describe how to contribute a new reference set to the CorgiSNPs repository (e.g., via a pull request to `assets/reference_db/`) and any review requirements.
+Describe how to contribute a new reference set to the CorgiSNPs repository (e.g., via a pull request to `assets/species_config/`) and any review requirements.

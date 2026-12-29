@@ -16,7 +16,7 @@ permalink: /docs/v1.0/pages/getting_started/
 CorgiSNPs is built using [Nextflow](https://www.nextflow.io/). Nextflow simplifies the development and execution of complex, scalable data analysis workflows by enabling reproducibility, portability across computing environments, and seamless integration with container technologies like Docker and Singularity.
 
 The following are required to run CorgiSNPs:
-- [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 25.10.0+)
+- [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 26.04.0+)
 - One of the following container engines:
     - [Podman](https://podman.io/docs/installation)
     - [Docker](https://docs.docker.com/engine/install/)
@@ -24,7 +24,7 @@ The following are required to run CorgiSNPs:
     - [Singularity](https://docs.sylabs.io/guides/3.0/user-guide/installation.html)
 
 {: .important}
-BigBacter does not support Conda / Mamba. Please submit a [feature request](https://github.com/NW-PaGe/CorgiSNPs/issues) if this is essential for your lab.
+CorgiSNPs does not support Conda / Mamba. Please submit a [feature request](https://github.com/NW-PaGe/CorgiSNPs/issues) if this is essential for your lab.
 
 
 # Nextflow Basics
@@ -38,7 +38,8 @@ There are two general ways you can specify which version of CorgiSNPs you want t
         -r main \
         -profile docker \
         --input samplesheet.csv \
-        --outdir results
+        --outdir results \
+        --db corgisnps_db
     ```
 
 2. Clone the workflow version manually
@@ -50,7 +51,8 @@ There are two general ways you can specify which version of CorgiSNPs you want t
     nextflow run CorgiSNPs/main.nf \
         -profile docker \
         --input samplesheet.csv \
-        --outdir results
+        --outdir results \
+        --db corgisnps_db
     ```
 
 {: .tip}
@@ -78,7 +80,8 @@ nextflow run NW-PaGe/CorgiSNPs \
     -c custom.config \
     -profile docker \
     --input samplesheet.csv \
-    --outdir results
+    --outdir results \
+    --db corgisnps_db
 ```
 
 ---
@@ -91,6 +94,7 @@ nextflow run NW-PaGe/CorgiSNPs \
     -profile docker \
     --input samplesheet.csv \
     --outdir results \
+    --db corgisnps_db \
     -resume
 ```
 
@@ -104,6 +108,17 @@ nextflow run NW-PaGe/CorgiSNPs \
     --db CorgiSNPs_test_db
 ```
 The test profile runs a set of public *Candidozyma auris* samples that are downloaded from NCBI SRA, so an internet connection is required. You can learn more about the test configuration [here](https://github.com/NW-PaGe/CorgiSNPs/blob/main/conf/test.config).
+
+# Validating CorgiSNPs
+The CorgiSNPs repository includes a separate Nextflow pipeline that validates a CorgiSNPs run. It measures accuracy (agreement with MycoSNP on clade, *FKS1* hot spot mutations, and genome-wide SNPs) and precision (agreement between CorgiSNPs replicates of the same sample). Run it from a clone of the repository:
+```bash
+nextflow -C assets/validation/nextflow.config run assets/validation \
+    -profile docker \
+    --truth truth_dataset \
+    --corgi results \
+    --outdir validation_results
+```
+`--truth` is a directory of MycoSNP results plus a key listing the samples to validate, and `--corgi` is the output directory of the CorgiSNPs run. See the [validation README](https://github.com/NW-PaGe/CorgiSNPs/blob/main/assets/validation/README.md) for the required inputs, options, methods, and outputs.
 
 # Basic Usage
 In-depth overviews of [inputs](../inputs/), [outputs](../outputs/), and [creating a reference set](../reference_sets/) are available. All other questions / issues should be submitted via the CorgiSNPs [GitHub issues](https://github.com/NW-PaGe/CorgiSNPs/issues) page or by [email](mailto:waphl-bioinformatics@doh.wa.gov).
