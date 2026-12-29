@@ -21,7 +21,7 @@ CorgiSNPs maintains a simple database of consensus genomes for routine fungal su
 Samples are only saved to the database when you run CorgiSNPs using the `--push true` parameter.
 
 {: .note}
-The CorgiSNPs database is separate from the species configuration directory (`--reference_db`). Species configurations define the species, subtypes, and reference genomes used by the pipeline - see [Configuring a New Species]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/).
+The CorgiSNPs database is separate from the species configuration directory (`--species_config`). Species configurations define the species, subtypes, and reference genomes used by the pipeline - see [Configuring a New Species]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/).
 
 This page details the database structure and the purpose of each component within a CorgiSNPs database.
 

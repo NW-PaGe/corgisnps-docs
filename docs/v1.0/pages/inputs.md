@@ -192,7 +192,7 @@ Minimum contig length for it to be retained in the de novo assembly.
 
 # Database & Asset Options
 
-## `--reference_db`
+## `--species_config`
 Path to the species configuration directory (must contain `manifest.yml`).
 
 - Default: `${projectDir}/assets/species_config/`

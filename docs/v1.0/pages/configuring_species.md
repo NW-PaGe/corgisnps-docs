@@ -32,7 +32,7 @@ A species' configuration is used for:
 - **Phylogenetic analysis** - core genome, linkage and tree partitioning thresholds come from the species' or subtype's [analysis settings](#step-5-set-analysis-settings-recommended)
 - **Antifungal resistance** (optional) - variants are annotated using the reference annotation and reported for the resistance targets defined in `amr`
 
-All configured species live in one directory, supplied via [`--reference_db`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--reference_db) (default: `${projectDir}/assets/species_config/`).
+All configured species live in one directory, supplied via [`--species_config`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--species_config) (default: `${projectDir}/assets/species_config/`).
 
 {: .tip}
 To analyze only a few samples of an unconfigured species, you can supply `species`, `subtype`, `reference`, and `ploidy` for each one in the [samplesheet]({{ site.baseurl }}/docs/v1.0/pages/inputs/#samplesheet-columns) instead. These samples use the run-level analysis settings, and still need the species to be in the [NCBI statistics](#automated-qc-ncbi-genome-statistics) to pass automated QC.
@@ -77,7 +77,7 @@ mkdir -p my_species_config/genus_species/assembly my_species_config/genus_specie
 ```
 
 {: .important}
-The directory given to `--reference_db` replaces the bundled one. Only species in your directory can be analyzed without a `reference` in the samplesheet.
+The directory given to `--species_config` replaces the bundled one. Only species in your directory can be analyzed without a `reference` in the samplesheet.
 
 The directory holds one `manifest.yml` file for all species, plus one sub-directory per species. The sub-directory is named after the species entry's `name` and has one folder per file type:
 
@@ -92,7 +92,7 @@ my_species_config/
         └── ${subtype_1_annotation}.gff.gz
 ```
 
-File fields in the manifest are looked up first as written (an absolute path, or a path relative to the launch directory), then at `<reference_db>/<name>/<assembly|annotation>/<file>`.
+File fields in the manifest are looked up first as written (an absolute path, or a path relative to the launch directory), then at `<species_config>/<name>/<assembly|annotation>/<file>`.
 
 ---
 
@@ -139,7 +139,7 @@ For each sample, the most specific value wins:
 |Run|`--{parameter}`, `-params-file`, or `nextflow.config` (see [Inputs]({{ site.baseurl }}/docs/v1.0/pages/inputs/))|Samples whose species and subtype don't set the value|
 
 {: .important}
-A run-level parameter does **not** override a value set in the manifest. For example, `--min_allele_fraction 0.5` has no effect on a species whose manifest entry sets `min_allele_fraction`. To change a value for such a species, edit the manifest (or an edited copy of the directory, supplied via `--reference_db`).
+A run-level parameter does **not** override a value set in the manifest. For example, `--min_allele_fraction 0.5` has no effect on a species whose manifest entry sets `min_allele_fraction`. To change a value for such a species, edit the manifest (or an edited copy of the directory, supplied via `--species_config`).
 
 ## Available settings
 
@@ -393,7 +393,7 @@ nextflow run NW-PaGe/CorgiSNPs \
     --input samplesheet.csv \
     --outdir results \
     --db corgisnps_db \
-    --reference_db /path/to/my_species_config
+    --species_config /path/to/my_species_config
 ```
 
 {: .todo}
