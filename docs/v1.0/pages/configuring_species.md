@@ -1,9 +1,9 @@
 ---
-title: Creating a Reference Set
+title: Configuring a New Species
 layout: page
 nav_order: 6
 parent: v1.0
-permalink: /docs/v1.0/pages/reference_sets/
+permalink: /docs/v1.0/pages/configuring_species/
 ---
 
 # {{ page.title }}
@@ -16,19 +16,26 @@ permalink: /docs/v1.0/pages/reference_sets/
 
 # Overview
 
-A **reference set** tells CorgiSNPs which species it can analyze, how each species is divided into subtypes, and which reference genome to use for each subtype. CorgiSNPs ships with a reference set for *Candidozyma auris* (*Candida auris*). To analyze another species, a reference set must be created for it.
+CorgiSNPs can analyze any fungal species that has been configured for it. A **species configuration** tells CorgiSNPs how the species is divided into subtypes, which reference genome to use for each subtype, and which ploidy, analysis settings, QC ranges, and resistance targets apply. *Candidozyma auris* (*Candida auris*) is already configured. This page walks through adding another species.
 
-Each species in the reference set is used for:
+To configure a new species, you will:
+
+1. Add a folder with its reference genomes to a copy of the species configuration directory ([Steps 1-2](#step-1-set-up-the-directory))
+2. Choose its settings: subtype ANI threshold, ploidy, analysis settings, QC ranges, and resistance targets ([Steps 3-7](#step-3-set-the-subtype-ani-threshold))
+3. Add an entry for it to `manifest.yml` ([Step 8](#step-8-add-the-species-to-the-manifest))
+4. Run CorgiSNPs with the new configuration and check the results ([Step 9](#step-9-validate--test))
+
+A species' configuration is used for:
 
 - **Subtyping** - samples are assigned the subtype of the reference assembly with the highest ANI, provided it meets the species' `subtype_ani` threshold
 - **Variant calling** - reads are aligned to the reference assembly for the sample's subtype, and variants are called and filtered using the species' `ploidy` and [analysis settings](#step-5-set-analysis-settings-recommended)
 - **Phylogenetic analysis** - core genome, linkage and tree partitioning thresholds come from the species' or subtype's [analysis settings](#step-5-set-analysis-settings-recommended)
 - **Antifungal resistance** (optional) - variants are annotated using the reference annotation and reported for the resistance targets defined in `amr`
 
-The reference set is a directory supplied via [`--reference_db`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--reference_db) (default: `${projectDir}/assets/species_config/`).
+All configured species live in one directory, supplied via [`--reference_db`]({{ site.baseurl }}/docs/v1.0/pages/inputs/#--reference_db) (default: `${projectDir}/assets/species_config/`).
 
-{: .important}
-`--reference_db` replaces the bundled reference set. If you supply your own directory and still want to analyze *C. auris*, copy the *C. auris* entry and files into your directory.
+{: .tip}
+To analyze only a few samples of an unconfigured species, you can supply `species`, `subtype`, `reference`, and `ploidy` for each one in the [samplesheet]({{ site.baseurl }}/docs/v1.0/pages/inputs/#samplesheet-columns) instead. These samples use the run-level analysis settings, and still need the species to be in the [NCBI statistics](#automated-qc-ncbi-genome-statistics) to pass automated QC.
 
 ---
 
@@ -60,12 +67,22 @@ If the species is not in the NCBI statistics file and its manifest entry has no 
 
 ---
 
-# Step 1: Create the Directory
+# Step 1: Set Up the Directory
 
-The reference set directory holds a `manifest.yml` file plus one sub-directory per species, named after the species entry's `name`, with one folder per file type. The directory can have any name; `species_config/` is the name of the bundled one:
+Start from a copy of the bundled directory, so that *C. auris* stays configured alongside your new species. From a clone of the CorgiSNPs repository:
 
 ```bash
-species_config/
+cp -r CorgiSNPs/assets/species_config my_species_config
+mkdir -p my_species_config/genus_species/assembly my_species_config/genus_species/annotation
+```
+
+{: .important}
+The directory given to `--reference_db` replaces the bundled one. Only species in your directory can be analyzed without a `reference` in the samplesheet.
+
+The directory holds one `manifest.yml` file for all species, plus one sub-directory per species. The sub-directory is named after the species entry's `name` and has one folder per file type:
+
+```bash
+my_species_config/
 ├── manifest.yml
 └── ${name}/
     ├── assembly/
@@ -122,7 +139,7 @@ For each sample, the most specific value wins:
 |Run|`--{parameter}`, `-params-file`, or `nextflow.config` (see [Inputs]({{ site.baseurl }}/docs/v1.0/pages/inputs/))|Samples whose species and subtype don't set the value|
 
 {: .important}
-A run-level parameter does **not** override a value set in the manifest. For example, `--min_allele_fraction 0.5` has no effect on a species whose manifest entry sets `min_allele_fraction`. To change a value for such a species, edit the manifest (or use a copy of the reference set via `--reference_db`).
+A run-level parameter does **not** override a value set in the manifest. For example, `--min_allele_fraction 0.5` has no effect on a species whose manifest entry sets `min_allele_fraction`. To change a value for such a species, edit the manifest (or an edited copy of the directory, supplied via `--reference_db`).
 
 ## Available settings
 
@@ -225,9 +242,9 @@ Add guidance on how to identify resistance genes, regions, and coordinates for a
 
 ---
 
-# Step 8: Write the Manifest
+# Step 8: Add the Species to the Manifest
 
-Add one entry per species to `manifest.yml`.
+Add an entry for the new species to the end of `manifest.yml`, using the values chosen in the steps above. Leave the existing entries in place. You can start from the [template](#template) below.
 
 ## Species fields
 
@@ -365,9 +382,9 @@ Add the rationale for the *C. auris* reference assemblies, `subtype_ani` value, 
 
 # Step 9: Validate & Test
 
-The reference set is validated at the start of every run (unless `--validate_refs false`). Validation checks required fields, allowed `name` characters, unique names and subtypes, that files exist, that `amr` subtypes have an `annotation` and a `gene` for every target, that a single primary subtype is set when needed, that analysis settings are numbers of the right type and range (e.g., `min_allele_fraction` from 0 to 1), and that `length_range` and `gc_range` are `[min, max]` pairs with min ≤ max, set only on species entries. All problems are reported in a single error.
+Species configurations are validated at the start of every run (unless `--validate_refs false`). Validation checks required fields, allowed `name` characters, unique names and subtypes, that files exist, that `amr` subtypes have an `annotation` and a `gene` for every target, that a single primary subtype is set when needed, that analysis settings are numbers of the right type and range (e.g., `min_allele_fraction` from 0 to 1), and that `length_range` and `gc_range` are `[min, max]` pairs with min ≤ max, set only on species entries. All problems are reported in a single error.
 
-Run CorgiSNPs with your reference set:
+Run CorgiSNPs with your species configuration directory:
 
 ```bash
 nextflow run NW-PaGe/CorgiSNPs \
@@ -376,22 +393,22 @@ nextflow run NW-PaGe/CorgiSNPs \
     --input samplesheet.csv \
     --outdir results \
     --db corgisnps_db \
-    --reference_db /path/to/species_config
+    --reference_db /path/to/my_species_config
 ```
 
 {: .todo}
-Add a recommended validation procedure for a new reference set (e.g., a panel of samples with known subtypes and resistance profiles, and the expected results).
+Add a recommended validation procedure for a newly configured species (e.g., a panel of samples with known subtypes and resistance profiles, and the expected results).
 
 ---
 
 # Additional Species Notes
 
 {: .todo}
-Space for species-specific instructions and lessons learned when creating reference sets (one section per species).
+Space for species-specific instructions and lessons learned when configuring species (one section per species).
 
 ---
 
-# Sharing a Reference Set
+# Sharing a Species Configuration
 
 {: .todo}
-Describe how to contribute a new reference set to the CorgiSNPs repository (e.g., via a pull request to `assets/species_config/`) and any review requirements.
+Describe how to contribute a new species configuration to the CorgiSNPs repository (e.g., via a pull request to `assets/species_config/`) and any review requirements.

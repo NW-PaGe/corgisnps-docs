@@ -21,7 +21,7 @@ Pipeline parameters can be adjusted using the following methods:
 2. In the `nextflow.config` file
 3. In a JSON file via the `-params-file` parameter
 
-The [variant calling](#variant-calling-options) and [phylogenetic analysis](#phylogenetic-analysis-options) thresholds can also be set per species or per subtype in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended). This is the recommended approach for those options, and manifest values take precedence over the methods above.
+The [variant calling](#variant-calling-options) and [phylogenetic analysis](#phylogenetic-analysis-options) thresholds can also be set per species or per subtype in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended). This is the recommended approach for those options, and manifest values take precedence over the methods above.
 
 It is also possible to pass arguments directly to a pipeline process using the `ext.args` variable in `conf/modules.config` (see example below):
 ```
@@ -60,9 +60,9 @@ sample02,/path/to/sample02_R1_001.fastq.gz,/path/to/sample02_R2_001.fastq.gz
 |`fastq_1`|Path to the forward (R1) Illumina read file (`.fq.gz` or `.fastq.gz`).|
 |`fastq_2`|Path to the reverse (R2) Illumina read file (`.fq.gz` or `.fastq.gz`).|
 |`sra`|SRA accession (e.g., `SRR12345678`). Must start with `SRR`, `ERR`, or `DRR`. Reads are downloaded from NCBI.|
-|`species`|Species name (e.g., `Candidozyma auris`). Must match a species name or alias in the reference set. If provided with `subtype`, classification is skipped for this sample.|
-|`subtype`|Subtype name (e.g., `Clade I`). Must match a subtype name for the species in the reference set. If provided with `species`, classification is skipped for this sample.|
-|`reference`|Path to a reference genome (`.fa.gz`, `.fasta.gz`, or `.fna.gz`) to use for this sample instead of the reference set. Must be supplied with `ploidy`.|
+|`species`|Species name (e.g., `Candidozyma auris`). Must match the name or alias of a configured species. If provided with `subtype`, classification is skipped for this sample.|
+|`subtype`|Subtype name (e.g., `Clade I`). Must match a subtype name in the species' configuration. If provided with `species`, classification is skipped for this sample.|
+|`reference`|Path to a reference genome (`.fa.gz`, `.fasta.gz`, or `.fna.gz`) to use for this sample instead of a configured reference. Must be supplied with `ploidy`. Also supply `species` and `subtype`; otherwise the sample is classified, and it is excluded if it doesn't match a configured species and subtype.|
 |`ploidy`|Ploidy of the organism (integer). Must be supplied with `reference`.|
 
 ## `--outdir`
@@ -141,7 +141,7 @@ Minimum estimated mean read depth across the full genome.
 - Options: `0...Inf`
 - Default: `30`
 
-> Depth is estimated as the total bases after filtering divided by the species' expected genome length: the NCBI mean genome length, or the midpoint of the species' [`length_range`]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-6-set-automated-qc-ranges-optional) in the reference set when the species is not in the NCBI statistics.
+> Depth is estimated as the total bases after filtering divided by the species' expected genome length: the NCBI mean genome length, or the midpoint of the species' [`length_range`]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-6-set-automated-qc-ranges-optional) in the species manifest when the species is not in the NCBI statistics.
 
 ## `--min_q30_rate_qc`
 Minimum read Q30 rate after filtering.
@@ -150,7 +150,7 @@ Minimum read Q30 rate after filtering.
 - Default: `0.8`
 
 {: .note}
-Assembly length and GC content are checked against a range for each species instead of a z-score threshold, so there is no `--max_z_score_qc` option. Ranges are set per species in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-6-set-automated-qc-ranges-optional), or otherwise taken from [`--ncbi_stats`](#--ncbi_stats).
+Assembly length and GC content are checked against a range for each species instead of a z-score threshold, so there is no `--max_z_score_qc` option. Ranges are set per species in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-6-set-automated-qc-ranges-optional), or otherwise taken from [`--ncbi_stats`](#--ncbi_stats).
 
 ---
 
@@ -193,14 +193,14 @@ Minimum contig length for it to be retained in the de novo assembly.
 # Database & Asset Options
 
 ## `--reference_db`
-Path to the reference set directory (must contain `manifest.yml`).
+Path to the species configuration directory (must contain `manifest.yml`).
 
 - Default: `${projectDir}/assets/species_config/`
 
-> See [Creating a Reference Set](../reference_sets/).
+> See [Configuring a New Species](../configuring_species/).
 
 ## `--validate_refs`
-Whether to validate the reference set before running.
+Whether to validate the species configurations before running.
 
 - Options: `true`, `false`
 - Default: `true`
@@ -220,14 +220,14 @@ Genome statistics for fungal species hosted on NCBI, used for automated QC: the 
 
 - Default: `${projectDir}/assets/ncbi_stats/2026-10-01_ncbi-fungal-sp.json`
 
-> Generated by `assets/ncbi_stats/make_ncbi_stats.py`, which only includes species with at least 2 NCBI genomes. Ranges set in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-6-set-automated-qc-ranges-optional) are used instead of these where present.
+> Generated by `assets/ncbi_stats/make_ncbi_stats.py`, which only includes species with at least 2 NCBI genomes. Ranges set in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-6-set-automated-qc-ranges-optional) are used instead of these where present.
 
 ---
 
 # Variant Calling Options
 
 {: .important}
-Except for `--max_reads`, these options are run-level defaults. **The recommended approach is to set them per species (or per subtype) in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended)**, which takes precedence over the values here. A value set here only applies to species and subtypes whose manifest entry does not set it. The bundled *C. auris* entry sets all of them, so these options have no effect on *C. auris* samples unless you edit its manifest entry.
+Except for `--max_reads`, these options are run-level defaults. **The recommended approach is to set them per species (or per subtype) in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended)**, which takes precedence over the values here. A value set here only applies to species and subtypes whose manifest entry does not set it. The bundled *C. auris* entry sets all of them, so these options have no effect on *C. auris* samples unless you edit its manifest entry.
 
 ## `--max_reads`
 The maximum number of reads to include in the analysis per sample.
@@ -267,7 +267,7 @@ Minimum fraction of reads supporting an allele.
 - Options: `0...1`
 - Default: `0.8`
 
-> Suggested values: `0.8` for haploid organisms, `0.25` for diploid / triploid organisms. Set this per species in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended) so that it matches each species' ploidy.
+> Suggested values: `0.8` for haploid organisms, `0.25` for diploid / triploid organisms. Set this per species in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended) so that it matches each species' ploidy.
 
 ## `--min_fwd_strand_fraction`
 Minimum forward-strand fraction for strand balance at each allele.
@@ -292,7 +292,7 @@ Maximum read position bias score at each allele.
 # Phylogenetic Analysis Options
 
 {: .important}
-These options are run-level defaults. **The recommended approach is to set them per species (or per subtype) in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended)**, which takes precedence over the values here. A value set here only applies to species and subtypes whose manifest entry does not set it. The bundled *C. auris* entry sets all of them, so these options have no effect on *C. auris* samples unless you edit its manifest entry.
+These options are run-level defaults. **The recommended approach is to set them per species (or per subtype) in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended)**, which takes precedence over the values here. A value set here only applies to species and subtypes whose manifest entry does not set it. The bundled *C. auris* entry sets all of them, so these options have no effect on *C. auris* samples unless you edit its manifest entry.
 
 ## `--min_genome_fraction`
 Minimum fraction of the reference genome that must be covered for a sample to be included in core genome analysis.

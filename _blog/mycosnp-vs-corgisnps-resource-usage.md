@@ -33,7 +33,7 @@ Both workflows were run on **Seqera Cloud** using **AWS** compute, with the same
 |Nextflow version|26.04.6 build 12646|same|
 |Platform|Seqera Cloud, AWS |same|
 |Runs|Three runs: `PRE_MYCOSNP` over all samples, `NFCORE_MYCOSNP` over all samples (clade I reference), and `NFCORE_MYCOSNP` over the single clade IV sample (clade IV reference)|One run (`NWPAGE_CORGISNPS`) over all samples|
-|Reference|Clade I, [GCA_016772135.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_016772135.1/), for all samples (needed for *FKS1* detection); clade IV, [GCA_003014415.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_003014415.1/), for B12847|Reference set (subtype-matched), selected automatically; clade I samples use GCA_016772135.1 and B12847 uses GCA_003014415.1|
+|Reference|Clade I, [GCA_016772135.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_016772135.1/), for all samples (needed for *FKS1* detection); clade IV, [GCA_003014415.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_003014415.1/), for B12847|Configured reference (subtype-matched), selected automatically; clade I samples use GCA_016772135.1 and B12847 uses GCA_003014415.1|
 
 **Dataset**
 - The 24 *C. auris* samples in the CDC MycoSNP full test dataset, [`assets/sra_large.csv`](https://github.com/CDCgov/mycosnp-nf/blob/master/assets/sra_large.csv) in the mycosnp-nf repository.

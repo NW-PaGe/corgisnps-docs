@@ -32,7 +32,7 @@ sample3,,,,,SRR23958488
 ## 2. Run CorgiSNPs
 
 {: .note}
-CorgiSNPs ships with a reference set for *Candidozyma auris* (*Candida auris*). Other species require a reference set - see [Creating a Reference Set](../reference_sets/).
+CorgiSNPs comes configured for *Candidozyma auris* (*Candida auris*). Other species must be configured first - see [Configuring a New Species](../configuring_species/).
 
 ```bash
 nextflow run NW-PaGe/CorgiSNPs \

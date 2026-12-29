@@ -64,7 +64,7 @@ Reads can be supplied as FASTQ files (`fastq_1` / `fastq_2` columns) or download
 
 ## Species & Subtype
 
-Species and subtype can be supplied via the `species` and `subtype` columns. Samples with **both** values supplied skip the classification steps below. Supplied values must match a species name (or alias) and subtype name in the [reference set](../reference_sets/) or be provided with a reference genome using the `reference` column in the samplesheet.
+Species and subtype can be supplied via the `species` and `subtype` columns. Samples with **both** values supplied skip the classification steps below. Supplied values must match the name (or alias) and subtype of a [configured species](../configuring_species/) or be provided with a reference genome using the `reference` column in the samplesheet.
 
 ---
 
@@ -85,7 +85,7 @@ Samples without a species are classified using [GAMBIT](https://github.com/jlump
 Samples without a subtype are compared to the reference assemblies for their species. Each reference assembly is sketched with [sourmash](https://sourmash.readthedocs.io/en/latest/) (`ksize=31`, `scaled=100`), and the sample is assigned the subtype of the reference with the highest average nucleotide identity (ANI), provided the ANI meets the species' `subtype_ani` threshold (default: `0.997`). Otherwise, the subtype is `undefined`.
 
 {: .important}
-Any sample that cannot be matched to a reference - because its de novo assembly failed, no species-level call was made, no reference set exists for the species, or the subtype could not be determined - does **not** stop the pipeline. All affected samples are listed in a single warning in the run log. They are still included in the [run summary]({{ site.baseurl }}/docs/v1.0/pages/outputs/results#run-summary) with `qc_status` set to `FAIL` and the reason in `qc_reason` (e.g., `Classification: subtype could not be determined for species 'candidozyma_auris'`), but they are not passed to variant calling, resistance detection, or phylogenetic analysis. To analyze such a sample, supply its `species` and `subtype` in the samplesheet or add its species / subtype to the [reference set](../reference_sets/).
+Any sample that cannot be matched to a reference - because its de novo assembly failed, no species-level call was made, the species is not configured, or the subtype could not be determined - does **not** stop the pipeline. All affected samples are listed in a single warning in the run log. They are still included in the [run summary]({{ site.baseurl }}/docs/v1.0/pages/outputs/results#run-summary) with `qc_status` set to `FAIL` and the reason in `qc_reason` (e.g., `Classification: subtype could not be determined for species 'candidozyma_auris'`), but they are not passed to variant calling, resistance detection, or phylogenetic analysis. To analyze such a sample, supply its `species` and `subtype` in the samplesheet or [configure its species / subtype](../configuring_species/).
 
 ---
 
@@ -105,14 +105,14 @@ Each sample is summarized and evaluated against the following criteria. Samples 
 
 The length and GC ranges are chosen separately for each species:
 
-1. **Reference set** - the `length_range` / `gc_range` set on the species in the [reference set manifest]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-6-set-automated-qc-ranges-optional), when present.
+1. **Species configuration** - the `length_range` / `gc_range` set on the species in the [species manifest]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-6-set-automated-qc-ranges-optional), when present.
 2. **NCBI statistics** - otherwise, the range from a bundled summary of fungal genomes hosted on NCBI (`ncbi_stats`): the mean ± 2.58 standard deviations of the species' NCBI genomes. These ranges are only used when the species has at least 3 NCBI genomes.
 3. **Neither** - the check is reported as undetermined and does not fail the sample.
 
-The expected genome length for estimated depth is the species' NCBI mean genome length, or the midpoint of its reference set `length_range` when the species is not in the NCBI statistics. Species are found in the NCBI statistics by GAMBIT taxid, by name, or by any of the species' aliases in the reference set (e.g., *Candida auris* for *Candidozyma auris*). The source of each sample's ranges is reported in the `qc_range_source` summary column.
+The expected genome length for estimated depth is the species' NCBI mean genome length, or the midpoint of its configured `length_range` when the species is not in the NCBI statistics. Species are found in the NCBI statistics by GAMBIT taxid, by name, or by any of the species' configured aliases (e.g., *Candida auris* for *Candidozyma auris*). The source of each sample's ranges is reported in the `qc_range_source` summary column.
 
 {: .important}
-Estimated depth requires the species to be in the NCBI statistics file or to have a `length_range` in the reference set. If neither applies, the sample's depth is undetermined and the sample fails QC. You can bypass this using `--ignore_qc true` - use with caution!
+Estimated depth requires the species to be in the NCBI statistics file or to have a configured `length_range`. If neither applies, the sample's depth is undetermined and the sample fails QC. You can bypass this using `--ignore_qc true` - use with caution!
 
 ---
 
@@ -124,7 +124,7 @@ Reads are aligned to the reference assembly for the sample's species and subtype
 
 ## Calling & Filtering Variants
 
-Variants are called using [FreeBayes](https://github.com/freebayes/freebayes) with the ploidy set in the reference set and a coverage cap of `limit_coverage` (default: `100`). Calls are then tagged with [bcftools](https://samtools.github.io/bcftools/) filters. The thresholds come from the sample's species or subtype in the [reference set]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended), falling back to the run-level parameters for any the reference set doesn't set. Defaults are shown in parentheses:
+Variants are called using [FreeBayes](https://github.com/freebayes/freebayes) with the ploidy set in the species' configuration and a coverage cap of `limit_coverage` (default: `100`). Calls are then tagged with [bcftools](https://samtools.github.io/bcftools/) filters. The thresholds come from the sample's species or subtype [configuration]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended), falling back to the run-level parameters for any the configuration doesn't set. Defaults are shown in parentheses:
 
 |Filter tag|Condition (default)|
 |:-|:-|
@@ -137,7 +137,7 @@ Variants are called using [FreeBayes](https://github.com/freebayes/freebayes) wi
 |`read_pos_bias`|Allele seen only on one side of reads or read position bias score > `max_read_pos_bias` (`40`)|
 
 {: .important}
-`min_allele_fraction` should match the species' ploidy. The suggested values are `0.8` for haploid organisms and `0.25` for diploid / triploid organisms. Set it per species in the [reference set]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended) so that species of different ploidy can share a run.
+`min_allele_fraction` should match the species' ploidy. The suggested values are `0.8` for haploid organisms and `0.25` for diploid / triploid organisms. Set it in the [species configuration]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended) so that species of different ploidy can share a run.
 
 ## Consensus Genome
 
@@ -147,7 +147,7 @@ A consensus genome is built for each sample using `bcftools consensus`, applying
 
 # Antifungal Resistance
 
-When the reference set defines resistance targets (`amr`) for a species, CorgiSNPs annotates variants with [SnpEff](https://pcingola.github.io/SnpEff/) and reports changes within the target genes and regions (e.g., the *FKS1* hot spot regions for *C. auris*). A SnpEff database is built from the reference assembly and annotation.
+When a species' configuration defines resistance targets (`amr`), CorgiSNPs annotates variants with [SnpEff](https://pcingola.github.io/SnpEff/) and reports changes within the target genes and regions (e.g., the *FKS1* hot spot regions for *C. auris*). A SnpEff database is built from the reference assembly and annotation.
 
 Samples are handled in one of three ways:
 
@@ -161,7 +161,7 @@ Samples are handled in one of three ways:
 
 Samples are grouped by species and subtype. If a CorgiSNPs database (`--db`) exists, consensus genomes saved from previous runs for the same species and subtype are added to the analysis.
 
-The thresholds below (`min_genome_fraction`, `min_core_fraction`, `partition_distance`, `strong_link_threshold`, `inter_link_threshold`) are taken from the species or subtype in the [reference set]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended), falling back to the run-level parameters. All samples in one species / subtype group share the same values.
+The thresholds below (`min_genome_fraction`, `min_core_fraction`, `partition_distance`, `strong_link_threshold`, `inter_link_threshold`) are taken from the species or subtype [configuration]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended), falling back to the run-level parameters. All samples in one species / subtype group share the same values.
 
 ## Defining the Core Genome
 

@@ -121,4 +121,4 @@ nextflow -C assets/validation/nextflow.config run assets/validation \
 `--truth` is a directory of MycoSNP results plus a key listing the samples to validate, and `--corgi` is the output directory of the CorgiSNPs run. See the [validation README](https://github.com/NW-PaGe/CorgiSNPs/blob/main/assets/validation/README.md) for the required inputs, options, methods, and outputs.
 
 # Basic Usage
-In-depth overviews of [inputs](../inputs/), [outputs](../outputs/), and [creating a reference set](../reference_sets/) are available. All other questions / issues should be submitted via the CorgiSNPs [GitHub issues](https://github.com/NW-PaGe/CorgiSNPs/issues) page or by [email](mailto:waphl-bioinformatics@doh.wa.gov).
+In-depth overviews of [inputs](../inputs/), [outputs](../outputs/), and [configuring a new species](../configuring_species/) are available. All other questions / issues should be submitted via the CorgiSNPs [GitHub issues](https://github.com/NW-PaGe/CorgiSNPs/issues) page or by [email](mailto:waphl-bioinformatics@doh.wa.gov).

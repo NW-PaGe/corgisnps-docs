@@ -21,7 +21,7 @@ CorgiSNPs maintains a simple database of consensus genomes for routine fungal su
 Samples are only saved to the database when you run CorgiSNPs using the `--push true` parameter.
 
 {: .note}
-The CorgiSNPs database is separate from the reference set (`--reference_db`). The reference set defines the species, subtypes, and reference genomes used by the pipeline - see [Creating a Reference Set]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/).
+The CorgiSNPs database is separate from the species configuration directory (`--reference_db`). Species configurations define the species, subtypes, and reference genomes used by the pipeline - see [Configuring a New Species]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/).
 
 This page details the database structure and the purpose of each component within a CorgiSNPs database.
 
@@ -58,10 +58,10 @@ Per-sample consensus genomes, all built against the same reference genome for th
 |`${sample}.fa.gz`|Consensus genome produced by `bcftools consensus` with low quality sites masked (see [Overview]({{ site.baseurl }}/docs/v1.0/pages/overview/#consensus-genome))|
 
 {: .note}
-Consensus genomes reflect the variant calling settings in effect when they were created. Changing a species' or subtype's [analysis settings]({{ site.baseurl }}/docs/v1.0/pages/reference_sets/#step-5-set-analysis-settings-recommended) does not update genomes already in the database. Re-run those samples if they need to reflect the new settings.
+Consensus genomes reflect the variant calling settings in effect when they were created. Changing a species' or subtype's [analysis settings]({{ site.baseurl }}/docs/v1.0/pages/configuring_species/#step-5-set-analysis-settings-recommended) does not update genomes already in the database. Re-run those samples if they need to reflect the new settings.
 
 {: .todo}
-Describe what happens to existing database entries when a subtype's reference assembly is changed in the reference set, and the recommended procedure (e.g., start a new database or re-run historical samples).
+Describe what happens to existing database entries when a subtype's reference assembly is changed in the species' configuration, and the recommended procedure (e.g., start a new database or re-run historical samples).
 
 {: .todo}
 Document how to remove a sample from the database (e.g., deleting its `${sample}.fa.gz` file) and any other database maintenance guidance.
